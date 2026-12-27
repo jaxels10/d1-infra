@@ -1,0 +1,39 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: flux-operator-mcp
+  namespace: flux-mcp
+spec:
+  interval: 12h
+  url: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator-mcp
+  ref:
+    tag: "0.65.0"
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-operator-mcp
+  namespace: flux-mcp
+spec:
+  serviceAccountName: flux-infra
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: flux-operator-mcp
+  install:
+    timeout: 5m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 5m
+    remediation:
+      retries: 3
+  values:
+    # The server has no authentication, so keep it read-only and do not
+    # let the chart bind it to cluster-admin.
+    readonly: true
+    rbac:
+      create: false

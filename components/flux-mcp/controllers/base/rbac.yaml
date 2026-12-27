@@ -1,0 +1,44 @@
+# Used by helm-controller to install the chart, limited to this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flux-infra
+  namespace: flux-mcp
+  labels:
+    app.kubernetes.io/name: flux-operator-mcp
+    toolkit.fluxcd.io/tenant: infra
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flux-infra
+  namespace: flux-mcp
+  labels:
+    app.kubernetes.io/name: flux-operator-mcp
+    toolkit.fluxcd.io/tenant: infra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin
+subjects:
+  - kind: ServiceAccount
+    name: flux-infra
+    namespace: flux-mcp
+---
+# Used by the MCP server itself. The view role covers the Flux resources
+# (aggregated from flux-view-flux-system) and excludes Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-operator-mcp-view
+  labels:
+    app.kubernetes.io/name: flux-operator-mcp
+    toolkit.fluxcd.io/tenant: infra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: flux-operator-mcp
+    namespace: flux-mcp

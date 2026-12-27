@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flux-mcp
+  labels:
+    app.kubernetes.io/name: flux-operator-mcp
+    toolkit.fluxcd.io/tenant: infra
+    pod-security.kubernetes.io/enforce: restricted
